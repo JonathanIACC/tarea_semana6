@@ -1,0 +1,64 @@
+
+# compose.yaml - Catálogo de Documentos
+# Orquestación declarativa de servicios Frontend y API
+
+
+services:
+  # --------------------------
+  # Servicio API (Python Flask)
+  # --------------------------
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: api-docs
+    # El puerto 5000 NO se expone al host por seguridad
+    expose:
+      - "5000"
+    # Variables de entorno para configuración
+    environment:
+      - ENTORNO=desarrollo
+      - PUERTO_API=5000
+    # Healthcheck para validar que la API esté operativa
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # Política de reinicio ante fallos
+    restart: unless-stopped
+    # Asignación a la red interna
+    networks:
+      - red-docs
+
+  # --------------------------
+  # Servicio Frontend (Nginx)
+  # --------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend-docs
+    # Mapeo de puerto: Host 8080 -> Contenedor 80
+    ports:
+      - "8080:80"
+    # Dependencia: espera a que la API esté healthy
+    depends_on:
+      api:
+        condition: service_healthy
+    # Healthcheck del frontend
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - red-docs
+
+# --------------------------
+# Red interna personalizada
+# --------------------------
+networks:
+  red-docs:
+    driver: bridge
