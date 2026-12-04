@@ -1,0 +1,61 @@
+name: CI Pipeline - Catalogo Documentos
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # --------------------------
+  # JOB 1: Pruebas de la API
+  # --------------------------
+  test-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: |
+          cd api
+          pip install -r requirements.txt
+
+      - name: Ejecutar pruebas automatizadas
+        run: |
+          cd api
+          pytest -v
+
+  # --------------------------
+  # JOB 2: Validación y Deploy Simulado
+  # --------------------------
+  deploy-simulado:
+    runs-on: ubuntu-latest
+    needs: test-api
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxis de compose.yaml
+        run: docker compose config
+
+      - name: Construir y levantar servicios (Deploy Simulado)
+        run: docker compose up -d --build
+
+      - name: Esperar inicio de servicios
+        run: sleep 10
+
+      - name: Verificar endpoint /health
+        run: curl -f http://localhost:5000/health || exit 1
+
+      - name: Verificar endpoint /api/documentos
+        run: curl -f http://localhost:5000/api/documentos || exit 1
+
+      - name: Detener servicios
+        if: always()
+        run: docker compose down
