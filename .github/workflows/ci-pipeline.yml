@@ -48,13 +48,13 @@ jobs:
         run: docker compose up -d --build
 
       - name: Esperar inicio de servicios
-        run: sleep 10
+        run: sleep 15
 
-      - name: Verificar endpoint /health
-        run: curl -f http://localhost:5000/health || exit 1
+      - name: Verificar endpoint /health desde dentro del contenedor
+        run: docker exec api-docs curl -f http://localhost:5000/health || exit 1
 
-      - name: Verificar endpoint /api/documentos
-        run: curl -f http://localhost:5000/api/documentos || exit 1
+      - name: Verificar endpoint /api/documentos desde dentro del contenedor
+        run: docker exec api-docs curl -f http://localhost:5000/api/documentos || exit 1
 
       - name: Detener servicios
         if: always()
