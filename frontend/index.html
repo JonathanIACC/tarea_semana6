@@ -2,11 +2,45 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Catálogo de Documentos</title>
+    <title>Catálogo de Documentos - Unidad Administrativa</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f4f6f8; }
+        h1 { color: #1f3a5f; }
+        .estado { padding: 0.5rem 1rem; background: #d4edda; border-radius: 4px; display: inline-block; margin: 1rem 0; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 1rem; }
+        th, td { padding: 0.75rem; border: 1px solid #ddd; text-align: left; }
+        th { background: #1f3a5f; color: white; }
+    </style>
 </head>
 <body>
     <h1>Catálogo de Documentos - Unidad Administrativa</h1>
     <p>Bienvenido al sistema de consulta local.</p>
-    <div id="estado">Verificando servicio...</div>
+    <div class="estado" id="estado">Verificando servicio...</div>
+
+    <table id="tabla" style="display:none;">
+        <thead>
+            <tr><th>ID</th><th>Título</th><th>Categoría</th><th>Estado</th></tr>
+        </thead>
+        <tbody id="cuerpo"></tbody>
+    </table>
+
+    <script>
+        // Las rutas son relativas: el navegador habla con Nginx, y Nginx hace proxy a la API
+        fetch("/health")
+            .then(r => r.json())
+            .then(d => document.getElementById("estado").innerText = "API: " + d.status + " - " + d.servicio)
+            .catch(() => document.getElementById("estado").innerText = "API: error de conexión");
+
+        fetch("/api/documentos")
+            .then(r => r.json())
+            .then(docs => {
+                const cuerpo = document.getElementById("cuerpo");
+                docs.forEach(d => {
+                    cuerpo.innerHTML += `<tr><td>${d.id}</td><td>${d.titulo}</td><td>${d.categoria}</td><td>${d.estado}</td></tr>`;
+                });
+                document.getElementById("tabla").style.display = "table";
+            })
+            .catch(err => console.error("Error al cargar documentos:", err));
+    </script>
 </body>
 </html>
