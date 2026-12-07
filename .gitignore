@@ -1,0 +1,26 @@
+# Variables de entorno reales (No subir)
+.env
+.env.local
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# Archivos de Docker y logs
+*.log
+docker-compose.override.yml
+
+# Editor de código
+.vscode/
+.idea/
+*.swp
+
+# Sistema Operativo
+.DS_Store
+Thumbs.db
